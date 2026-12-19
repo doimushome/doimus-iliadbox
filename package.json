@@ -1,0 +1,20 @@
+{
+  "name": "doimus-iliadbox",
+  "version": "0.1.0",
+  "description": "IliadBox over the local Freebox OS API — no cloud account",
+  "license": "MIT",
+  "main": "index.js",
+  "doimus": {
+    "type": "native",
+    "test_action": "testConfig"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/doimushome/doimus-iliadbox.git"
+  },
+  "bugs": "https://github.com/doimushome/doimus-iliadbox/issues",
+  "homepage": "https://github.com/doimushome/doimus-iliadbox#readme"
+}

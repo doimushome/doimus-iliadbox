@@ -1,0 +1,83 @@
+{
+  "schema": {
+    "groups": {
+      "people": {
+        "title": "Who do you want to track?",
+        "description": "Each person becomes a presence sensor fed by the box's connected-device list. Use the same name as in the Bluetooth/LAN presence plugins so Doimus counts each person once."
+      }
+    },
+    "type": "object",
+    "properties": {
+      "people": {
+        "title": "People",
+        "type": "array",
+        "group": "people",
+        "description": "Add one row per person. Their phone must show in the box's connected-device list.",
+        "add": "Add Person",
+        "items": {
+          "title": "Person",
+          "type": "object",
+          "properties": {
+            "name": {
+              "title": "Name",
+              "type": "string",
+              "placeholder": "e.g. Alex (optional)",
+              "description": "Shown as the presence sensor. Leave blank and Doimus uses the phone's name from the box."
+            },
+            "deviceName": {
+              "title": "Phone in the box",
+              "type": "string",
+              "required": true,
+              "placeholder": "Tap Scan to pick from the box",
+              "description": "The phone as the IliadBox names it. Doimus matches it to the box's connected devices.",
+              "discover": {
+                "action": "scanBoxDevices",
+                "params": {},
+                "labelKey": "label",
+                "valueKey": "name"
+              }
+            }
+          }
+        }
+      },
+      "host": {
+        "type": "string",
+        "title": "Box address",
+        "placeholder": "192.168.1.254",
+        "default": "192.168.1.254",
+        "description": "The box's local address. The plugin never contacts the Iliad cloud."
+      },
+      "port": {
+        "type": "integer",
+        "title": "Port",
+        "default": 80,
+        "description": "80 for HTTP, 443 for HTTPS."
+      },
+      "useSsl": {
+        "type": "boolean",
+        "title": "Use HTTPS",
+        "default": false
+      },
+      "verifySsl": {
+        "type": "boolean",
+        "title": "Verify the box certificate",
+        "default": false,
+        "advanced": true,
+        "description": "Turn off when connecting by IP: the box certificate is issued for a hostname, not the LAN address."
+      },
+      "name": {
+        "type": "string",
+        "title": "Device name",
+        "default": "IliadBox"
+      },
+      "pollInterval": {
+        "type": "integer",
+        "title": "Poll interval (seconds)",
+        "default": 60,
+        "minimum": 10,
+        "maximum": 3600,
+        "advanced": true
+      }
+    }
+  }
+}
