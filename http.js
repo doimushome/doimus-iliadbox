@@ -7,9 +7,7 @@ const http = require("node:http");
 const https = require("node:https");
 
 function abortError() {
-  const err = new Error("The operation was aborted");
-  err.name = "AbortError";
-  return err;
+  return new DOMException("The operation was aborted", "AbortError");
 }
 
 function toResponse(res) {
@@ -36,16 +34,9 @@ function httpFetch(url, init = {}) {
   return new Promise((resolve, reject) => {
     const target = new URL(url);
     const mod = target.protocol === "https:" ? https : http;
-    const headers = {};
-    for (const [key, value] of Object.entries(init.headers || {})) {
-      if (value !== undefined && value !== null) headers[key] = value;
-    }
-    let body = init.body;
-    if (body !== undefined && body !== null && typeof body !== "string" && !Buffer.isBuffer(body)) {
-      body = body.toString();
-    }
-    const hasLength = Object.keys(headers).some((k) => k.toLowerCase() === "content-length");
-    if (body !== undefined && body !== null && !hasLength) {
+    const headers = { ...init.headers };
+    const body = init.body;
+    if (body !== undefined && body !== null) {
       headers["Content-Length"] = Buffer.byteLength(body);
     }
     const req = mod.request(target, { method: init.method || "GET", headers }, (res) => {

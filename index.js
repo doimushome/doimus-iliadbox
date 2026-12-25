@@ -3,7 +3,7 @@
 // Doimus plugin for the IliadBox: Freebox OS local API, no cloud account.
 // Pairing is approved once on the box display; the app token is cached 0600.
 
-const { IliadboxClient, loadToken, saveToken } = require("./iliadbox");
+const { IliadboxClient, saveToken } = require("./iliadbox");
 const {
   slugify,
   phoneCandidates,
@@ -20,9 +20,7 @@ let log = null;
 let pairing = null;
 let tokenSaver = saveToken;
 
-function defaultTransport(config) {
-  return new IliadboxClient(config);
-}
+const defaultTransport = (config) => new IliadboxClient(config);
 
 let transport = defaultTransport;
 
@@ -84,7 +82,7 @@ function presenceDeviceId(name) {
 // as everybody leaving.
 function updatePresence(state, devices) {
   const people = state.people;
-  if (!people || people.length === 0 || !state.presence) return;
+  if (!people || people.length === 0) return;
   if (!Array.isArray(devices)) return;
 
   for (const person of people) {
@@ -212,7 +210,6 @@ function start(config, api) {
   active.backoff = active.baseMs;
 
   const client = transport(config);
-  client.appToken = config.appToken || client.appToken || loadToken();
   if (!client.appToken) {
     log("warn", "Not paired yet — run pairing from the plugin config");
     return;

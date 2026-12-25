@@ -169,4 +169,4 @@ class IliadboxClient {
   }
 }
 
-module.exports = { IliadboxClient, loadToken, saveToken, tokenPath };
+module.exports = { IliadboxClient, loadToken, saveToken };
