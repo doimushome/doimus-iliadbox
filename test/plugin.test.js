@@ -210,6 +210,31 @@ test("holds home through a missed poll then marks away after the delay", async (
   );
 });
 
+test("registration lets the hub preserve the persisted occupancy across a restart", () => {
+  const api = setup({
+    host: "x",
+    people: [{ name: "Matteo", deviceName: "Matteos-iPhone" }],
+  });
+  const sensor = api.registered.find((d) => d.id === "iliad-matteo");
+  assert.deepStrictEqual(sensor.state, {});
+});
+
+test("does not publish away until an unknown person passes the away delay", async () => {
+  const client = fakeClient();
+  client.getState = async () => ({ clients: 1, online: true, devices: [] });
+  const api = setup(
+    { host: "x", awayDelay: 0, people: [{ name: "Matteo", deviceName: "Matteos-iPhone" }] },
+    client,
+  );
+  await plugin.__pollOnce();
+  assert.strictEqual(api.updates.filter((u) => u.deviceId === "iliad-matteo").length, 0);
+  await plugin.__pollOnce();
+  assert.strictEqual(
+    api.updates.filter((u) => u.deviceId === "iliad-matteo").at(-1).state.occupancy,
+    0,
+  );
+});
+
 test("scanBoxDevices returns deduped named candidates, reachable first", async () => {
   const client = fakeClient();
   client.getHosts = async () => [

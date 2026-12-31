@@ -92,9 +92,14 @@ function updatePresence(state, devices) {
     } else {
       state.presence.checkAway(name);
     }
-    state.api.updateDeviceState(presenceDeviceId(name), {
-      occupancy: state.presence.isHome(name) ? 1 : 0,
-    });
+    // While a freshly started tracker is still unknown, publishing 0 would
+    // fabricate an away transition on every plugin restart (a home phone that
+    // happens to doze through the first poll would look like it left).
+    if (state.presence.isSettled(name)) {
+      state.api.updateDeviceState(presenceDeviceId(name), {
+        occupancy: state.presence.isHome(name) ? 1 : 0,
+      });
+    }
   }
 }
 
@@ -232,7 +237,12 @@ function start(config, api) {
       name: name,
       type: "presence_sensor",
       capabilities: ["occupancy", "presence_feeder"],
-      state: { occupancy: 0 },
+      // Omit occupancy at registration: the hub preserves the persisted state
+      // for keys a re-registering plugin does not provide, and publishing a
+      // default 0 here would drop people-at-home to 0 on every plugin/hub
+      // restart (firing spurious "someone arrived" automations once the first
+      // poll sees the phone again). The first settled poll publishes the value.
+      state: {},
       metadata: {
         person_id: personId,
         source: "iliadbox",
